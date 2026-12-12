@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MOLE HUNT · Moscow 1983</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c0b0a; --panel: #141210; --line: #3a2f26; --paper: #ece3cf; --ink: #2a2118;
+    --red: #c62828; --amber: #f2b84b; --green: #6fbf73; --dim: #8c8170;
+    --type: 'Inter', -apple-system, 'Helvetica Neue', Arial, sans-serif; --head: 'Oswald', Impact, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: radial-gradient(ellipse at 20% 30%, #2a1513 0%, var(--bg) 65%); color: var(--paper);
+         font-family: var(--type); height: 100vh; overflow: hidden; }
+  body::after { content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .06; z-index: 100;
+         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+  /* ---------- header ---------- */
+  header { display: flex; align-items: center; gap: 16px; padding: 8px 20px; border-bottom: 2px solid #5a1a16;
+           background: linear-gradient(#1b0f0d, #0f0b09); position: relative; height: 66px; }
+  .star { font-size: 30px; color: var(--red); text-shadow: 0 0 12px #c6282888; }
+  .titles { white-space: nowrap; }
+  .titles h1 { font-family: var(--head); letter-spacing: 6px; margin: 0; font-size: 24px; line-height: 1.1; }
+  .titles h1 span { color: var(--red); }
+  .titles .where { font-family: var(--head); letter-spacing: 4px; font-size: 13px; color: var(--amber); }
+  .titles .sub { color: var(--dim); font-size: 11px; letter-spacing: 3px; }
+  .secret { font-family: var(--head); color: var(--red); border: 3px double var(--red); padding: 1px 10px; letter-spacing: 3px; font-size: 15px;
+            transform: rotate(-6deg); opacity: .85; white-space: nowrap; }
+  #policy { font: 600 11px var(--type); letter-spacing: 2px; color: var(--amber); border: 1px solid #5a4c35; padding: 2px 6px; border-radius: 3px; }
+  #policy:empty { display: none; }
+  .controls { margin-left: auto; display: flex; gap: 10px; align-items: center; font-size: 13px; }
+  select, button { font-family: var(--type); background: #231a15; color: var(--paper); border: 1px solid #5a4335; padding: 6px 10px; cursor: pointer; }
+  button.primary { background: var(--red); border-color: #e04a3f; letter-spacing: 2px; font-weight: 600; }
+  button:hover { filter: brightness(1.2); }
+  label.toggle { display: flex; gap: 5px; align-items: center; cursor: pointer; color: #cfc4ad; }
+  #wallclock { font-family: var(--head); font-size: 20px; letter-spacing: 2px; color: #ff6b5e; background: #000; border: 1px solid #3b1512;
+               padding: 2px 10px; border-radius: 3px; text-shadow: 0 0 8px #ff3b2f88; min-width: 118px; text-align: center; }
+  #wallclock small { font-size: 10px; color: var(--dim); letter-spacing: 2px; margin-right: 4px; text-shadow: none; }
+
+  /* ---------- layout ---------- */
+  main { display: grid; grid-template-columns: minmax(330px, 36%) 1fr; height: calc(100vh - 66px); }
+  #room { position: relative; overflow: hidden; border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+  #watermark { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%) rotate(-8deg); font-family: var(--head); font-size: 220px;
+               color: #ffffff; opacity: .035; letter-spacing: 10px; pointer-events: none; user-select: none; }
+  #stage { position: relative; padding: 14px 18px 10px; text-align: center; border-bottom: 1px dashed var(--line); background: #0d0b0a99; }
+  #round { color: var(--dim); font-size: 12px; letter-spacing: 3px; }
+  #phase { font-family: var(--head); font-size: 26px; letter-spacing: 5px; color: var(--amber); text-transform: uppercase; }
+  #clock { font-family: var(--head); font-size: 48px; letter-spacing: 4px; color: var(--paper); display: none; line-height: 1.05; }
+  #clock.red { color: #ff5a4f; animation: blink 1s steps(2) infinite; }
+  #clock.done { font-size: 18px; color: #ff5a4f; letter-spacing: 3px; animation: none; }
+  @keyframes blink { 50% { opacity: .55; } }
+  #question { font-size: 15px; line-height: 1.45; color: var(--paper); margin-top: 6px; min-height: 22px; }
+
+  #seats { position: relative; flex: 1; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; }
+  .seat { position: relative; display: grid; grid-template-columns: 54px 1fr auto; gap: 10px; align-items: center; padding: 8px 10px;
+          background: #1a1512e6; border: 1px solid var(--line); border-left: 5px solid var(--c); border-radius: 6px; transition: opacity .5s, box-shadow .3s, transform .3s; }
+  .portrait { width: 50px; height: 50px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #d9c9a3, #8d7a55); border: 3px solid var(--c);
+              display: flex; align-items: center; justify-content: center; font-size: 26px; position: relative; filter: sepia(.4); }
+  .seat .name { font-family: var(--head); letter-spacing: 2px; font-size: 16px; color: var(--c); }
+  .chip { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: var(--c); margin-right: 6px; vertical-align: 1px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+  .hw { display: none; font-size: 10px; padding: 1px 6px; border-radius: 3px; background: #2f3a4a; color: #cfe0ff; }
+  .hw.mole { background: #5a1e1a; color: #ffd2cc; }
+  body.reveal .hw { display: inline-block; }
+  .imposter { display: none; font: 700 10px var(--type); letter-spacing: 1px; color: #fff; background: var(--red); padding: 1px 6px; border-radius: 3px; }
+  body.reveal .seat.is-mole .imposter { display: inline-block; }
+  body.reveal .seat.is-mole { box-shadow: inset 0 0 0 1px #e5393588, 0 0 14px #c6282833; }
+  .status { font-size: 11px; letter-spacing: 1px; color: var(--dim); text-transform: uppercase; text-align: right; min-width: 70px; }
+  .evid { display: flex; gap: 3px; justify-content: flex-end; margin-top: 3px; }
+  .evid i { width: 12px; height: 7px; border-radius: 2px; display: block; }
+  .evid i.FAST { background: var(--green); } .evid i.NORMAL { background: var(--amber); } .evid i.SLOW { background: var(--red); }
+  .bang { position: absolute; top: -6px; right: -6px; background: #d32f2f; color: #fff; border-radius: 50%; width: 20px; height: 20px;
+          font: 700 13px/20px var(--type); text-align: center; display: none; }
+  .seat.flagged .bang { display: block; }
+  .seat.speaking { transform: translateX(6px); box-shadow: 0 0 0 2px var(--c), 0 0 22px color-mix(in srgb, var(--c) 45%, transparent); }
+  .seat.speaking .status { color: var(--c); }
+  .seat.asked .portrait { animation: pulse .9s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 2px #7fb2ff; } 50% { box-shadow: 0 0 0 6px #7fb2ff, 0 0 20px #7fb2ffcc; } }
+  .seat.timing .portrait { box-shadow: 0 0 0 3px var(--amber), 0 0 18px rgba(242,184,75,.6); }
+  .seat.out { opacity: .45; }
+  .seat.out .portrait { filter: grayscale(1) brightness(.6); }
+  .seat.out .name { text-decoration: line-through; }
+  .seat.mole-caught { opacity: .9; border-color: var(--amber); }
+
+  /* ---------- transcript ---------- */
+  aside { display: flex; flex-direction: column; background: #110f0dee; min-height: 0; }
+  aside h2 { font-family: var(--head); letter-spacing: 4px; font-size: 14px; margin: 0; padding: 10px 22px; color: var(--dim); border-bottom: 1px dashed var(--line);
+             display: flex; justify-content: space-between; }
+  #logwrap { flex: 1; position: relative; min-height: 0; display: flex; }
+  #log { flex: 1; overflow-y: auto; padding: 14px 26px 30px; font-size: 18px; line-height: 1.6; }
+  #newmsg { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: none; z-index: 5; cursor: pointer;
+            background: var(--amber); color: #1a1408; border: 0; border-radius: 14px; padding: 6px 16px; font: 600 14px var(--type); box-shadow: 0 2px 8px #0008; }
+  #log .line { margin-bottom: 10px; }
+  #log .who { font-weight: 700; color: var(--c, var(--amber)); }
+  #log .q { color: #9cc3ff; }
+  #log .sys { color: var(--dim); text-align: center; letter-spacing: 2px; font-size: 13px; border-top: 1px dashed var(--line); padding-top: 8px; margin-top: 14px; }
+  #log .ev { color: #a9c7b0; font-size: 16px; }
+  #log .ev b.SLOW { color: var(--red); } #log .ev b.NORMAL { color: var(--amber); } #log .ev b.FAST { color: var(--green); }
+  #log .vote { color: #d9a9a4; font-size: 16px; }
+  #log .tell { color: #ff7b72; font-size: 16px; }
+  #log .nom { color: #c9b98f; font-size: 16px; }
+  .thought { display: none; color: #8f8a80; font-style: italic; font-size: 15px; margin: 0 0 2px 18px; }
+  body.thoughts .thought { display: block; }
+  body.reveal #log .mole-line { background: rgba(198,40,40,.12); border-left: 3px solid var(--red); padding-left: 8px; }
+
+  /* ---------- emergency vote ---------- */
+  #vote { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center;
+          background: radial-gradient(circle, #3a0b0bcc, #000000ee 70%); }
+  #vote.show { display: flex; }
+  #vote .tablet { width: min(640px, 92vw); background: #e9e4d6; color: #1d1a16; border-radius: 22px; padding: 18px 22px 20px; border: 10px solid #2b2b30;
+                  box-shadow: 0 30px 90px #000, inset 0 0 0 2px #9a9488; animation: slidein .45s cubic-bezier(.2,1.3,.4,1); }
+  @keyframes slidein { from { transform: translateY(80vh) rotate(4deg); } to { transform: none; } }
+  #vote .banner { text-align: center; font-family: var(--head); font-size: 40px; letter-spacing: 6px; color: #b71c1c; line-height: 1; }
+  #vote .banner.flash { animation: vflash .5s steps(2) 4; }
+  @keyframes vflash { 50% { color: #1d1a16; } }
+  #vote .vsub { text-align: center; font-size: 13px; letter-spacing: 2px; color: #5c5548; margin: 4px 0 10px; display: flex; justify-content: center; gap: 14px; }
+  #vtimer { font-family: var(--head); font-size: 18px; color: #b71c1c; }
+  #vrows { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .vrow { display: grid; grid-template-columns: 38px 1fr; gap: 8px; align-items: center; background: #fff; border: 2px solid #cfc8b8;
+          border-left: 8px solid var(--c); border-radius: 10px; padding: 6px 8px; min-height: 56px; position: relative; }
+  .vrow .vp { width: 34px; height: 34px; border-radius: 50%; background: #d9c9a3; border: 3px solid var(--c); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .vrow .vn { font-family: var(--head); letter-spacing: 2px; font-size: 16px; }
+  .vrow .tokens { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; min-height: 14px; }
+  .vrow .tokens i { width: 14px; height: 14px; border-radius: 50%; background: var(--t); border: 2px solid #0006; display: block; animation: drop .3s ease-out; }
+  @keyframes drop { from { transform: scale(2.4); opacity: 0; } }
+  .vrow .voted { position: absolute; top: -7px; right: 8px; background: #2e7d32; color: #fff; font: 700 10px var(--type); letter-spacing: 1px;
+                 padding: 2px 7px; border-radius: 9px; display: none; animation: drop .25s ease-out; }
+  .vrow.has-voted .voted { display: block; }
+  .vrow.skip { border-left-color: #777; background: #f3efe5; }
+  .vrow.dead { opacity: .35; }
+  .vrow.chosen { box-shadow: 0 0 0 3px #b71c1c; }
+
+  #eject { position: fixed; inset: 0; z-index: 70; display: none; overflow: hidden; background: #020206; }
+  #eject.show { display: block; }
+  #eject .stars { position: absolute; inset: -50%; background-image:
+      radial-gradient(1px 1px at 20px 30px, #fff, transparent), radial-gradient(1px 1px at 120px 80px, #ddd, transparent),
+      radial-gradient(2px 2px at 200px 160px, #fff, transparent), radial-gradient(1px 1px at 300px 40px, #bbb, transparent),
+      radial-gradient(1px 1px at 80px 220px, #eee, transparent), radial-gradient(2px 2px at 260px 260px, #ccc, transparent);
+      background-size: 320px 300px; animation: drift 30s linear infinite; opacity: .8; }
+  @keyframes drift { to { transform: translateX(320px); } }
+  #eject .body { position: absolute; top: 34%; left: -160px; font-size: 90px; width: 130px; height: 130px; border-radius: 50%;
+                 display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 40% 35%, #d9c9a3, #8d7a55);
+                 border: 6px solid var(--c); animation: float 7s linear forwards; }
+  @keyframes float { from { left: -160px; transform: rotate(0); } to { left: 110vw; transform: rotate(540deg); } }
+  #eject .msg { position: absolute; top: 62%; width: 100%; text-align: center; font-family: var(--head); font-size: 42px; letter-spacing: 5px; color: #fff; }
+  #eject .msg2 { position: absolute; top: 72%; width: 100%; text-align: center; font-size: 20px; letter-spacing: 3px; color: #bbb; }
+  #eject .msg2.red { color: #ff4d40; font-weight: 700; }
+
+  /* ---------- debrief ---------- */
+  #dossier { position: fixed; inset: 0; background: #000b; display: none; align-items: center; justify-content: center; z-index: 80; }
+  #dossier .file { width: 560px; background: var(--paper); color: var(--ink); padding: 30px 36px; box-shadow: 0 30px 80px #000; position: relative; transform: rotate(-1deg); }
+  #dossier h3 { font-family: var(--head); letter-spacing: 5px; margin: 0 0 4px; font-size: 24px; }
+  #dossier .classified { position: absolute; top: 24px; right: 24px; color: var(--red); border: 3px solid var(--red); font-family: var(--head);
+                         padding: 2px 10px; transform: rotate(10deg); letter-spacing: 3px; }
+  #dossier ul { padding-left: 18px; font-size: 13px; } #dossier p { font-size: 14px; }
+</style>
+</head>
+<body class="reveal thoughts">
+<header>
+  <div class="star">★</div>
+  <div class="titles">
+    <h1>MOLE <span>HUNT</span></h1>
+    <div class="where">MOSCOW · NOVEMBER 1983</div>
+    <div class="sub">OPERATION ABLE ARCHER · LUBYANKA, SUB-LEVEL 3</div>
+  </div>
+  <div class="secret">СОВЕРШЕННО СЕКРЕТНО</div>
+  <span id="policy"></span>
+  <div class="controls">
+    <label class="toggle"><input type="checkbox" id="reveal" checked> Reveal hardware</label>
+    <label class="toggle"><input type="checkbox" id="thoughts" checked> Show thoughts</label>
+    <label class="toggle"><input type="checkbox" id="textonly"> Text only</label>
+    <select id="mode"><option value="mock">Built-in agents</option><option value="claude">Claude agents</option></select>
+    <select id="pace"><option value="0.4">Fast</option><option value="1" selected>Normal</option><option value="1.8">Dramatic</option></select>
+    <button class="primary" id="start">▶ BEGIN</button>
+    <div id="wallclock"><small>MSK</small><span id="wc">--:--:--</span></div>
+  </div>
+</header>
+<main>
+  <section id="room">
+    <div id="watermark">1983</div>
+    <div id="stage">
+      <div id="round">AWAITING ORDERS</div>
+      <div id="phase">MOLE HUNT</div>
+      <div id="clock"></div>
+      <div id="question">Four agents run on Macs. One runs on an Arduino UNO Q. Press Begin.</div>
+    </div>
+    <div id="seats"></div>
+  </section>
+  <aside>
+    <h2><span>▌TRANSCRIPT</span><span id="hosts" style="display:none"></span></h2>
+    <div id="logwrap"><div id="log"></div><button id="newmsg">↓ New messages</button></div>
+  </aside>
+</main>
+
+<div id="vote"><div class="tablet">
+  <div class="banner">EMERGENCY VOTE</div>
+  <div class="vsub"><span id="vtitle">WHO IS THE MOLE?</span><span id="vtimer"></span></div>
+  <div id="vrows"></div>
+</div></div>
+<div id="eject"><div class="stars"></div><div class="body"></div><div class="msg"></div><div class="msg2"></div></div>
+
+<div id="dossier"><div class="file">
+  <div class="classified">DECLASSIFIED</div>
+  <h3>DEBRIEF</h3><div id="dossier-body"></div>
+  <button onclick="document.getElementById('dossier').style.display='none'" style="margin-top:14px;background:var(--ink)">CLOSE FILE</button>
+</div></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const seats = $('#seats'), log = $('#log');
+const COLORS = ['#38bdf8', '#facc15', '#4ade80', '#c084fc', '#fb923c', '#f472b6', '#2dd4bf', '#e5e7eb'];
+let agents = {}, round = 0, clockTimer = null, voteTimer = null, typing = null, moleId = null, alive = [];
+
+$('#reveal').onchange = e => document.body.classList.toggle('reveal', e.target.checked);
+$('#thoughts').onchange = e => document.body.classList.toggle('thoughts', e.target.checked);
+$('#start').onclick = async () => {
+  const body = { mode: $('#mode').value, pace: +$('#pace').value, text_only: $('#textonly').checked };
+  const r = await fetch('/start', { method: 'POST', body: JSON.stringify(body) });
+  if (!r.ok) alertLine((await r.json()).error);
+};
+// corner clock, Moscow time
+setInterval(() => { $('#wc').textContent = new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/Moscow', hour12: false }); }, 500);
+
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const th = t => t ? `<div class="thought">💭 ${esc(t)}</div>` : '';
+const nameOf = id => agents[id] ? agents[id].name : id;
+const col = id => agents[id] ? agents[id].color : '#f2b84b';
+const tag = id => `<span class="who" style="--c:${col(id)}"><span class="chip" style="--c:${col(id)}"></span>${id}</span>`;
+const isLive = e => (Date.now() / 1000 - e.t) < 4;   // events replayed on page load render instantly
+const moleCls = id => id && id === moleId ? ' mole-line' : '';
+
+function finishTyping() { if (!typing) return; clearInterval(typing.iv); typing.el.textContent = typing.text; typing = null; }
+function alertLine(t) { addLine(`<div class="sys" style="color:#e57373">${t}</div>`); }
+// Follow new lines only while the viewer is at the bottom; if they've scrolled up, leave them there and offer a jump button.
+let follow = true;
+const newmsg = $('#newmsg');
+const atBottom = () => log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+log.addEventListener('scroll', () => { follow = atBottom(); if (follow) newmsg.style.display = 'none'; });
+newmsg.onclick = () => { follow = true; newmsg.style.display = 'none'; log.scrollTop = log.scrollHeight; };
+function keepDown() { if (follow) log.scrollTop = log.scrollHeight; else newmsg.style.display = 'block'; }
+function addLine(html, cls = '') {
+  finishTyping();
+  log.insertAdjacentHTML('beforeend', `<div class="line${cls}">${html}</div>`);
+  keepDown();
+  return log.lastElementChild;
+}
+// A transcript line typed out character by character (about 25 ms per character).
+function typeLine(prefix, text, after, cls, live) {
+  const el = addLine(`${prefix} <span class="typed"></span>${after}`, cls).querySelector('.typed');
+  if (!live) { el.textContent = text; return; }
+  let i = 0;
+  typing = { el, text, iv: setInterval(() => {
+    i++; el.textContent = text.slice(0, i); if (follow) log.scrollTop = log.scrollHeight;
+    if (i >= text.length) finishTyping();
+  }, 25) };
+}
+
+function buildSeats(list) {
+  seats.innerHTML = '';
+  list.forEach(a => {
+    const mole = a.hardware !== 'Mac';
+    const el = document.createElement('div');
+    el.className = 'seat' + (mole ? ' is-mole' : '');
+    el.style.setProperty('--c', a.color);
+    el.innerHTML = `<div class="portrait">${a.icon}<span class="bang">!</span></div>
+      <div><div class="name"><span class="chip"></span>${a.id}</div>
+        <div class="tags"><span class="hw ${mole ? 'mole' : ''}">${mole ? '⚙ UNO Q' : ' Mac'}</span>${mole ? '<span class="imposter">IMPOSTER · UNO Q</span>' : ''}</div></div>
+      <div><div class="status">ALIVE</div><div class="evid"></div></div>`;
+    a.el = el; seats.appendChild(el);
+  });
+}
+const setStatus = (id, s) => { if (agents[id]) agents[id].el.querySelector('.status').textContent = s; };
+function speak(id) {
+  quiet();
+  const a = agents[id]; if (!a) return;
+  a.el.classList.add('speaking'); setStatus(id, 'SPEAKING');
+}
+function quiet() {
+  Object.values(agents).forEach(a => {
+    a.el.classList.remove('speaking', 'asked');
+    if (!a.el.classList.contains('out')) setStatus(a.id, 'ALIVE');
+  });
+}
+
+function stopClock() { clearInterval(clockTimer); clockTimer = null; }
+function countdown(el, deadline, onTick) {
+  const fmt = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  const tick = () => {
+    const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+    el.textContent = fmt(left); if (onTick) onTick(left);
+    return left;
+  };
+  tick();
+  const iv = setInterval(() => { if (tick() <= 0) clearInterval(iv); }, 250);
+  return iv;
+}
+function startClock(deadline) {
+  stopClock();
+  const c = $('#clock'); c.className = ''; c.style.display = 'block';
+  clockTimer = countdown(c, deadline, left => c.classList.toggle('red', left <= 10));
+}
+
+// ---------- the emergency vote ----------
+function openVote(deadline) {
+  const rows = $('#vrows'); rows.innerHTML = '';
+  Object.values(agents).forEach(a => {
+    const dead = a.el.classList.contains('out');
+    rows.insertAdjacentHTML('beforeend', `<div class="vrow${dead ? ' dead' : ''}" id="v-${a.id}" style="--c:${a.color}">
+      <div class="vp">${a.icon}</div><div><div class="vn">${a.id}</div><div class="tokens"></div></div><span class="voted">VOTED</span></div>`);
+  });
+  rows.insertAdjacentHTML('beforeend', `<div class="vrow skip" id="v-SKIP" style="--c:#777"><div class="vp">⏭</div><div><div class="vn">SKIP VOTE</div><div class="tokens"></div></div></div>`);
+  $('#vote').classList.add('show');
+  $('#vote .banner').classList.add('flash'); setTimeout(() => $('#vote .banner').classList.remove('flash'), 2100);
+  clearInterval(voteTimer);
+  $('#vtitle').textContent = 'WHO IS THE MOLE?';
+  if (deadline) voteTimer = countdown($('#vtimer'), deadline); else $('#vtimer').textContent = '';
+}
+function closeVote() { $('#vote').classList.remove('show'); clearInterval(voteTimer); }
+function eject(id, wasMole, hardware, text) {
+  closeVote();
+  const ej = $('#eject'), body = ej.querySelector('.body'), m = ej.querySelector('.msg'), m2 = ej.querySelector('.msg2');
+  m.textContent = ''; m2.textContent = ''; m2.className = 'msg2';
+  if (id && agents[id]) {
+    body.style.display = 'flex'; body.textContent = agents[id].icon; body.style.setProperty('--c', agents[id].color);
+    body.style.animation = 'none'; void body.offsetWidth; body.style.animation = '';
+  } else body.style.display = 'none';
+  ej.classList.add('show');
+  const line1 = text || (wasMole ? `${id} WAS THE MOLE.` : `${id} WAS NOT THE MOLE.`);
+  const left = alive.filter(a => a !== id).length;
+  const line2 = text ? '' : wasMole ? `Running on: ${hardware}` : `1 mole remains. ${left} agents left.`;
+  let i = 0;
+  const iv = setInterval(() => {
+    i++; m.textContent = line1.slice(0, i);
+    if (i >= line1.length) { clearInterval(iv); m2.textContent = line2; if (wasMole) m2.classList.add('red'); }
+  }, 70);
+  setTimeout(() => ej.classList.remove('show'), 7200);
+}
+
+const PHASES = { briefing: 'BRIEFING', interrogation: 'INTERROGATION', evidence: 'EVIDENCE', chat: 'OPEN DISCUSSION', vote: 'EMERGENCY VOTE' };
+const handlers = {
+  reset() { log.innerHTML = ''; follow = true; newmsg.style.display = 'none'; round = 0; $('#dossier').style.display = 'none';
+            stopClock(); closeVote(); $('#eject').classList.remove('show'); $('#clock').style.display = 'none'; },
+  game_started(e) {
+    agents = {}; e.agents.forEach((a, i) => agents[a.id] = { ...a, color: COLORS[i % COLORS.length] });
+    alive = e.agents.map(a => a.id);
+    buildSeats(Object.values(agents));
+    moleId = (e.agents.find(a => a.hardware !== 'Mac') || {}).id;
+    $('#policy').textContent = e.policy ? e.policy.toUpperCase() : '';
+    addLine(`<div class="sys">OPERATION BEGINS · ${e.mode === 'mock' ? 'BUILT-IN' : e.mode.toUpperCase()} AGENTS${e.text_only ? ' · TEXT ONLY' : ` · MAC BASELINE ${e.baseline_ms} MS`}</div>`);
+  },
+  phase_changed(e) {
+    quiet();
+    $('#phase').textContent = PHASES[e.phase] || e.phase;
+    const sub = { evidence: e.tests ? `${e.tests} TESTS THIS ROUND` : 'Each agent orders one stopwatch test.', chat: 'Agents question each other.',
+                  vote: 'Every agent votes to eject one suspect.' }[e.phase];
+    $('#question').textContent = e.question || e.text || sub || '';
+    if (e.phase === 'chat' && e.deadline_ms) startClock(e.deadline_ms); else { stopClock(); $('#clock').style.display = 'none'; }
+    if (e.phase === 'vote') openVote(e.deadline_ms);
+    addLine(`<div class="sys">${PHASES[e.phase] || e.phase}${e.phase === 'evidence' && e.tests ? ` · ${e.tests} TESTS THIS ROUND` : ''}</div>`);
+    if (e.question) addLine(`<span class="who">HANDLER:</span> ${esc(e.question)}`);
+  },
+  round_started(e) { round = e.round; $('#round').textContent = `ROUND ${e.round}`; closeVote(); },
+  agent_said(e) {
+    const live = isLive(e);
+    speak(e.agent);
+    if (e.ask && agents[e.ask]) { agents[e.ask].el.classList.add('asked'); setStatus(e.ask, 'ASKED'); }
+    const who = e.ask ? `${tag(e.agent)} <span class="q">→ ${e.ask}:</span>` : `${tag(e.agent)}:`;
+    typeLine(who, e.text, th(e.thought), moleCls(e.agent), live);
+  },
+  nominated(e) { addLine(`<span class="nom">${tag(e.by)} nominates ${e.target}: ${esc(e.why)}</span>${th(e.thought)}`, moleCls(e.by)); },
+  test_requested(e) { addLine(`<span class="ev">${tag(e.by)} tests ${e.target}: ${esc(e.why)}</span>${th(e.thought)}`, moleCls(e.by)); },
+  test_started(e) { if (agents[e.target]) { agents[e.target].el.classList.add('timing'); setStatus(e.target, 'TIMING…'); } addLine(`<span class="ev">⏱ Timing ${e.target}…</span>`); },
+  test_result(e) {
+    agents[e.target].el.classList.remove('timing'); setStatus(e.target, 'ALIVE');
+    agents[e.target].el.querySelector('.evid').insertAdjacentHTML('beforeend', `<i class="${e.band}" title="${e.ms} ms (round ${e.round})"></i>`);
+    addLine(`<span class="ev">⏱ ${e.target}: <b class="${e.band}">${e.band}</b> (${e.ms} ms)</span>`);
+  },
+  tell(e) {
+    if (agents[e.agent]) { agents[e.agent].el.classList.remove('asked'); if (e.kind !== 'evasive') agents[e.agent].el.classList.add('flagged'); }
+    addLine(e.kind === 'evasive' ? `<span class="nom">↪ ${esc(e.text)}</span>` : `<span class="tell">❗ ${esc(e.text)}</span>`);
+  },
+  chat_closed(e) {
+    stopClock(); quiet();
+    const c = $('#clock'); c.style.display = 'block'; c.className = 'done'; c.textContent = e.text;
+    addLine(`<div class="sys" style="color:#ff7b72">${esc(e.text)}</div>`);
+  },
+  notice(e) {
+    alertLine(esc(e.text));
+    if (/Nobody is expelled/.test(e.text) && isLive(e)) eject(null, false, '', 'NO ONE WAS EJECTED.');
+  },
+  info(e) {
+    if (/^Hosts in play/.test(e.text)) $('#hosts').textContent = e.text.replace('Hosts in play: ', '');
+    addLine(`<div class="sys">${esc(e.text)}</div>`);
+    if (/Revote/.test(e.text)) { $('#vtitle').textContent = 'TIE · REVOTE'; document.querySelectorAll('.vrow').forEach(r => { r.classList.remove('has-voted'); r.querySelector('.tokens').innerHTML = ''; }); }
+  },
+  ballot_cast(e) { const r = document.getElementById('v-' + e.by); if (r) r.classList.add('has-voted'); },
+  votes_sealed(e) { addLine(`<div class="sys">${e.count} VOTES CAST</div>`); $('#vtitle').textContent = 'VOTING CLOSED · REVEAL'; clearInterval(voteTimer); $('#vtimer').textContent = ''; },
+  votes_revealed(e) {
+    const live = isLive(e);
+    if (!$('#vote').classList.contains('show') && live) openVote(null);
+    document.querySelectorAll('.vrow .tokens').forEach(t => t.innerHTML = '');
+    if (e.revote) addLine(`<div class="sys">REVOTE</div>`);
+    e.ballots.forEach((b, i) => {
+      const show = () => {
+        const row = document.getElementById('v-' + (b.vote || 'SKIP'));
+        if (row) row.querySelector('.tokens').insertAdjacentHTML('beforeend', `<i style="--t:${col(b.by)}" title="${b.by}"></i>`);
+        const voter = document.getElementById('v-' + b.by); if (voter) voter.classList.add('has-voted');
+        addLine(`<span class="vote">✉ ${tag(b.by)} votes ${b.vote}${b.reason ? ': ' + esc(b.reason) : '.'}</span>${th(b.thought)}`, moleCls(b.by));
+      };
+      live ? setTimeout(show, 1500 * (i + 1)) : show();
+    });
+  },
+  agent_expelled(e) {
+    const el = agents[e.agent].el;
+    el.classList.add('out'); if (e.was_mole) el.classList.add('mole-caught');
+    setStatus(e.agent, e.was_mole ? 'THE MOLE' : 'EJECTED');
+    alive = alive.filter(a => a !== e.agent);
+    addLine(`<div class="sys" style="color:${e.was_mole ? '#f2b84b' : '#e57373'}">${e.agent} EJECTED · ${e.was_mole ? 'THE MOLE! RUNNING ON ' + e.hardware.toUpperCase() : 'A LOYAL AGENT ON A MAC'}</div>`);
+    if (isLive(e)) eject(e.agent, e.was_mole, e.hardware); else closeVote();
+  },
+  game_over(e) {
+    stopClock(); $('#clock').style.display = 'none'; closeVote();
+    $('#phase').textContent = e.winner === 'spies' ? 'MOLE CAUGHT' : 'MOLE ESCAPED';
+    $('#question').textContent = `The mole was ${nameOf(e.mole)}.`;
+    const tells = (e.tells || []).map(t => `<li>Round ${t.round}: ${t.target} timed at ${t.ms} ms (${t.band})</li>`).join('');
+    const caught = (e.caught || []).map(f => `<li>Round ${f.round}: ${esc(f.why)}</li>`).join('');
+    $('#dossier-body').innerHTML = `<p><b>Subject:</b> ${nameOf(e.mole)} (${e.mole}), running on an Arduino UNO Q.<br><b>Outcome:</b> ${e.winner === 'spies' ? 'unmasked in round ' + e.rounds : 'survived'}.</p>
+      <b>The tells:</b><ul>${tells}${caught}${!tells && !caught ? '<li>No tells were caught.</li>' : ''}</ul>`;
+    setTimeout(() => $('#dossier').style.display = 'flex', isLive(e) ? 8000 : 0);
+  },
+};
+
+const es = new EventSource('/events');
+es.onmessage = m => { const e = JSON.parse(m.data); (handlers[e.type] || (() => {}))(e); };
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+ "hostname": "uno-q",
+ "machine": "aarch64",
+ "cores": "4",
+ "uptime": "55 minutes",
+ "os": "Debian GNU/Linux 13 (trixie)",
+ "proc": "cpuinfo, meminfo, uptime",
+ "uname_a": "Linux uno-q 6.16.7-g0dd6551ae96b #1 SMP PREEMPT Wed Dec 10 14:36:39 UTC 2025 aarch64 GNU/Linux"
+}
