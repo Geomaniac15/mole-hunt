@@ -1,0 +1,25 @@
+5 agents, 20 games per setting, seeds 0..19 (same seeds for every setting)
+
+Stopwatch tests + trained strategy  (20 games)
+  Spies win (mole caught):  15.0%  (+/- 15.6% at 95%)
+  Caught in round:         mean 2.33, round-1 catches 0.0% of all games
+  Innocents expelled/game: 2.75
+  Game length (rounds):    3.15
+  Stopwatch tests/game:    6.3
+  (53 s)
+
+Stopwatch tests + untrained strategy  (20 games)
+  Spies win (mole caught):  40.0%  (+/- 21.5% at 95%)
+  Caught in round:         mean 2.62, round-1 catches 5.0% of all games
+  Innocents expelled/game: 2.45
+  Game length (rounds):    2.90
+  Stopwatch tests/game:    5.8
+  (48 s)
+
+Text only (no tests), trained  (20 games)
+  Spies win (mole caught):  10.0%  (+/- 13.1% at 95%)
+  Caught in round:         mean 2.50, round-1 catches 0.0% of all games
+  Innocents expelled/game: 2.85
+  Game length (rounds):    3.10
+  Stopwatch tests/game:    0.0
+  (50 s)
