@@ -198,7 +198,6 @@
   <div class="vsub"><span id="vtitle">WHO IS THE MOLE?</span><span id="vtimer"></span></div>
   <div id="vrows"></div>
 </div></div>
-<div id="eject"><div class="stars"></div><div class="body"></div><div class="msg"></div><div class="msg2"></div></div>
 
 <div id="dossier"><div class="file">
   <div class="classified">DECLASSIFIED</div>
@@ -311,36 +310,18 @@ function openVote(deadline) {
   });
   rows.insertAdjacentHTML('beforeend', `<div class="vrow skip" id="v-SKIP" style="--c:#777"><div class="vp">⏭</div><div><div class="vn">SKIP VOTE</div><div class="tokens"></div></div></div>`);
   $('#vote').classList.add('show');
-  $('#vote .banner').classList.add('flash'); setTimeout(() => $('#vote .banner').classList.remove('flash'), 2100);
+  $('#vote .banner').classList.add('flash'); setTimeout(() => $('#vote .banner').classList.remove('flash'), 1000);
   clearInterval(voteTimer);
   $('#vtitle').textContent = 'WHO IS THE MOLE?';
   if (deadline) voteTimer = countdown($('#vtimer'), deadline); else $('#vtimer').textContent = '';
 }
 function closeVote() { $('#vote').classList.remove('show'); clearInterval(voteTimer); }
-function eject(id, wasMole, hardware, text) {
-  closeVote();
-  const ej = $('#eject'), body = ej.querySelector('.body'), m = ej.querySelector('.msg'), m2 = ej.querySelector('.msg2');
-  m.textContent = ''; m2.textContent = ''; m2.className = 'msg2';
-  if (id && agents[id]) {
-    body.style.display = 'flex'; body.textContent = agents[id].icon; body.style.setProperty('--c', agents[id].color);
-    body.style.animation = 'none'; void body.offsetWidth; body.style.animation = '';
-  } else body.style.display = 'none';
-  ej.classList.add('show');
-  const line1 = text || (wasMole ? `${id} WAS THE MOLE.` : `${id} WAS NOT THE MOLE.`);
-  const left = alive.filter(a => a !== id).length;
-  const line2 = text ? '' : wasMole ? `Running on: ${hardware}` : `1 mole remains. ${left} agents left.`;
-  let i = 0;
-  const iv = setInterval(() => {
-    i++; m.textContent = line1.slice(0, i);
-    if (i >= line1.length) { clearInterval(iv); m2.textContent = line2; if (wasMole) m2.classList.add('red'); }
-  }, 70);
-  setTimeout(() => ej.classList.remove('show'), 7200);
-}
+function eject() { setTimeout(closeVote, 1200); }   // no ejection screen: the result shows in the transcript and on the seat
 
 const PHASES = { briefing: 'BRIEFING', interrogation: 'INTERROGATION', evidence: 'EVIDENCE', chat: 'OPEN DISCUSSION', vote: 'EMERGENCY VOTE' };
 const handlers = {
   reset() { log.innerHTML = ''; follow = true; newmsg.style.display = 'none'; round = 0; $('#dossier').style.display = 'none';
-            stopClock(); closeVote(); $('#eject').classList.remove('show'); $('#clock').style.display = 'none'; },
+            stopClock(); closeVote(); $('#clock').style.display = 'none'; },
   game_started(e) {
     agents = {}; e.agents.forEach((a, i) => agents[a.id] = { ...a, color: COLORS[i % COLORS.length] });
     alive = e.agents.map(a => a.id);
@@ -408,7 +389,7 @@ const handlers = {
         const voter = document.getElementById('v-' + b.by); if (voter) voter.classList.add('has-voted');
         addLine(`<span class="vote">✉ ${tag(b.by)} votes ${b.vote}${b.reason ? ': ' + esc(b.reason) : '.'}</span>${th(b.thought)}`, moleCls(b.by));
       };
-      live ? setTimeout(show, 1500 * (i + 1)) : show();
+      live ? setTimeout(show, 500 * (i + 1)) : show();
     });
   },
   agent_expelled(e) {
@@ -427,7 +408,7 @@ const handlers = {
     const caught = (e.caught || []).map(f => `<li>Round ${f.round}: ${esc(f.why)}</li>`).join('');
     $('#dossier-body').innerHTML = `<p><b>Subject:</b> ${nameOf(e.mole)} (${e.mole}), running on an Arduino UNO Q.<br><b>Outcome:</b> ${e.winner === 'spies' ? 'unmasked in round ' + e.rounds : 'survived'}.</p>
       <b>The tells:</b><ul>${tells}${caught}${!tells && !caught ? '<li>No tells were caught.</li>' : ''}</ul>`;
-    setTimeout(() => $('#dossier').style.display = 'flex', isLive(e) ? 8000 : 0);
+    setTimeout(() => $('#dossier').style.display = 'flex', isLive(e) ? 2500 : 0);
   },
 };
 

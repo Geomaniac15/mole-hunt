@@ -17,7 +17,7 @@ FAST_CHAT_SECONDS = float(os.environ.get("MOLE_FAST_CHAT_SECONDS", 4))  # chat l
 TESTS_PER_ROUND = int(os.environ.get("MOLE_TESTS_PER_ROUND", 2))      # 0 = every agent's own test, as before
 MAX_CHAT_LINES = int(os.environ.get("MOLE_MAX_CHAT_LINES", 4))         # per agent per round
 TEXT_ONLY = os.environ.get("MOLE_TEXT_ONLY", "0") == "1"
-VOTE_SECONDS = float(os.environ.get("MOLE_VOTE_SECONDS", 15))
+VOTE_SECONDS = float(os.environ.get("MOLE_VOTE_SECONDS", 6))
 POLICY_FILE = os.path.join(HERE, "rl", "policy.json")
 
 
@@ -316,7 +316,7 @@ class Game:
 
     def phase(self, name, round_, **extra):
         self.emit("phase_changed", phase=name, round=round_, **extra)
-        self.sleep(4.0)
+        self.sleep(1.0 if name == "vote" else 4.0)
 
     def band(self, ms):
         x = ms / self.baseline
@@ -483,7 +483,7 @@ class Game:
         procs = [self.procs[a] for a in voters]
 
         def one(p):
-            time.sleep(random.uniform(1.0, 0.7 * VOTE_SECONDS) * min(self.pace, 1.0))   # agents finish voting at their own moment
+            time.sleep(random.uniform(0.3, 0.6 * VOTE_SECONDS) * min(self.pace, 1.0))   # agents finish voting at their own moment
             out = self.act(p, "vote", ctx_fn())
             self.emit("ballot_cast", by=p.id, round=r)   # who voted is public; who they voted for is not, yet
             return out
@@ -504,7 +504,7 @@ class Game:
         return res
 
     def reveal_wait(self, n):
-        self.sleep(1.5 * n + 3.0)  # the page reveals ballots one at a time, 1.5 s apart
+        self.sleep(0.5 * n + 1.5)  # the page reveals ballots one at a time, 0.5 s apart
 
     def decide(self, r, tally):
         top = max(tally.values())
@@ -514,10 +514,10 @@ class Game:
         voters = [a for a in self.alive if a not in tied]
         if not voters:
             self.emit("notice", text=f"Tie between {' and '.join(tied)}, and nobody else can vote. Nobody is expelled this round.")
-            self.sleep(4)
+            self.sleep(2)
             return None
         self.emit("info", text=f"Tie between {' and '.join(tied)}. Revote: only the other agents vote, and only between them.")
-        self.sleep(3)
+        self.sleep(1.5)
         ballots = self.collect_votes(r, voters, lambda: self.ctx(r, candidates=tied), tied)
         tally2 = Counter(b["vote"] for b in ballots)
         self.emit("votes_revealed", round=r, tally=dict(tally2), ballots=ballots, revote=True)
@@ -527,7 +527,7 @@ class Game:
         if len(tied2) == 1:
             return tied2[0]
         self.emit("notice", text=f"Still tied between {' and '.join(sorted(tied2))}. Nobody is expelled this round.")
-        self.sleep(4)
+        self.sleep(2)
         return None
 
     # ---- main loop -----------------------------------------------------
@@ -571,12 +571,12 @@ class Game:
             # 3. Open chat with a countdown
             self.chat(r)
             # 4. Vote
-            vote_deadline = time.time() + 4.0 * self.pace + VOTE_SECONDS * self.pace
+            vote_deadline = time.time() + 1.0 * self.pace + VOTE_SECONDS * self.pace
             self.phase("vote", r, deadline_ms=int(vote_deadline * 1000))
             ballots = self.collect_votes(r, list(self.alive), lambda: self.ctx(r), self.alive, vote_deadline)
             self.ballots += [dict(x, round=r) for x in ballots]
             b.emit("votes_sealed", count=len(ballots), round=r)
-            self.sleep(3)
+            self.sleep(1)
             tally = Counter(x["vote"] for x in ballots)
             b.emit("votes_revealed", round=r, tally=dict(tally), ballots=ballots)
             self.reveal_wait(len(ballots))
@@ -588,7 +588,7 @@ class Game:
             self.expelled.append(out_id)
             b.emit("agent_expelled", agent=out_id, was_mole=was_mole, hardware=self.by_id[out_id]["hardware"],
                    host=self.by_id[out_id]["host"], round=r)
-            time.sleep(0 if not self.pace else max(7.5, 8 * self.pace))   # the ejection screen needs its full 7 s
+            self.sleep(2.5)   # short pause on the result before the next round
             if was_mole:
                 winner = "spies"; break
             if len(self.alive) <= 2:
